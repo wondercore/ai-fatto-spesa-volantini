@@ -40,14 +40,14 @@ export async function scrapeEurospin(): Promise<VolantinoRow> {
   const today = todayRome();
   const seen = new Set<string>();
   const offers: Omit<FlyerOffer, 'bbox'>[] = [];
-  let validTo = today;
+  const ends = new Map<string, number>();
   for (const it of items) {
     if (!it.hasPrice || seen.has(it.code)) continue;
     const price = euroToNumber(it.visiblePrice);
     if (price === undefined) continue;
     const end = itDateToIso(it.promotionEndDate);
     if (end && end < today) continue;
-    if (end && end > validTo) validTo = end;
+    if (end) ends.set(end, (ends.get(end) ?? 0) + 1);
     seen.add(it.code);
     const old = euroToNumber(it.visibleOriginalPrice);
     offers.push({
@@ -65,6 +65,10 @@ export async function scrapeEurospin(): Promise<VolantinoRow> {
       validTo: end,
     });
   }
+
+  // Scadenza del "volantino": quella della maggior parte delle offerte (ogni offerta tiene la sua in validTo).
+  // Il job gira ogni giorno, quindi le offerte che durano di più restano comunque nel file del giorno dopo.
+  const validTo = [...ends.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? today;
 
   return {
     id: `eurospin-nazionale-${today}`,
