@@ -4,14 +4,16 @@
 //
 // offerte.json ha lo stesso formato `Flyer` dell'app (src/lib/types.ts): l'app lo scarica e lo salva sul telefono.
 // Niente database e niente login: la chiave Anthropic resta nei segreti del repository, mai nell'app.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { hourRome, todayRome, type FlyerPage, type VolantinoRow } from './common.ts';
 import { scrapeEurospin } from './eurospin.ts';
 import { buildConadRow, conadFlyersForStore, useful, type ConadFlyerInfo, type NegozioSeguito } from './conad.ts';
 
 const OUT = 'offerte.json';
+/** Indirizzo pubblico dei file del repository (per le immagini delle pagine). */
+const RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY ?? 'wondercore/ai-fatto-spesa-volantini'}/main`;
 const RUN_HOURS = [8, 12]; // ora italiana
-const MAX_NEW_PDF_PER_RUN = 3; // ogni PDF nuovo costa una lettura con Claude: pochi per volta
+const MAX_NEW_PDF_PER_RUN = 2; // ogni PDF nuovo costa una lettura con Claude: pochi per volta
 
 /** Formato dell'app (camelCase). */
 interface Flyer {
@@ -64,11 +66,12 @@ async function main() {
     const letti: string[] = [], gia: string[] = [], rimandati: string[] = [];
     for (const { info, stores } of byFlyer.values()) {
       const old = prevById.get(`conad-${info.slug}`);
-      if (old && count(old) > 0) {
-        flyers.push({ ...old, storeIds: stores }); // già letto: non si spende di nuovo
+      // già letto con le immagini delle pagine: non si spende di nuovo
+      if (old && count(old) > 0 && old.pages.some((p) => p.imageUrl)) {
+        flyers.push({ ...old, storeIds: stores });
         gia.push(info.title);
       } else if (letti.length < MAX_NEW_PDF_PER_RUN) {
-        flyers.push(toFlyer(await buildConadRow(info, stores)));
+        flyers.push(toFlyer(await buildConadRow(info, stores, RAW)));
         letti.push(info.title);
       } else {
         rimandati.push(info.title); // al prossimo giro
@@ -78,7 +81,14 @@ async function main() {
   } catch (e) {
     errori++;
     esito.conad = { errore: String(e) };
-    flyers.push(...prev.flyers.filter((f) => f.chain === 'conad' && f.validTo >= today));
+    const have = new Set(flyers.map((f) => f.id));
+    flyers.push(...prev.flyers.filter((f) => f.chain === 'conad' && f.validTo >= today && !have.has(f.id)));
+  }
+
+  // Immagini delle pagine di volantini che non ci sono più: via.
+  const keep = new Set(flyers.map((f) => f.id));
+  for (const d of await readdir('pagine').catch(() => [] as string[])) {
+    if (!keep.has(d)) await rm(`pagine/${d}`, { recursive: true, force: true });
   }
 
   const out: OutFile = { aggiornato: new Date().toISOString(), flyers, esito };

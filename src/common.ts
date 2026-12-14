@@ -23,7 +23,13 @@ export interface FlyerOffer {
   validTo?: string;
 }
 
-export interface FlyerPage { number: number; imageUrl?: string; offers: FlyerOffer[] }
+export interface FlyerPage {
+  number: number;
+  imageUrl?: string;
+  /** altezza / larghezza dell'immagine della pagina */
+  aspect?: number;
+  offers: FlyerOffer[];
+}
 
 export interface VolantinoRow {
   id: string;
