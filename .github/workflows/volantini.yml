@@ -1,0 +1,44 @@
+name: Aggiorna volantini
+
+on:
+  schedule:
+    # GitHub usa l'ora UTC: 6, 7, 10 e 11 UTC coprono le 8 e le 12 di Roma sia con l'ora solare sia con quella legale.
+    # Lo script esegue solo quando a Roma sono le 8 o le 12 (gli altri giri finiscono subito).
+    - cron: '5 6,7,10,11 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Esegui subito, a qualsiasi ora'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: volantini
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - name: Leggi i volantini
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+        run: npm start
+      - name: Salva offerte.json
+        run: |
+          if git diff --quiet offerte.json; then echo "Nessuna novità"; exit 0; fi
+          git config user.name "volantini-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offerte.json
+          git commit -m "Offerte aggiornate $(TZ=Europe/Rome date '+%d/%m %H:%M')"
+          git push
