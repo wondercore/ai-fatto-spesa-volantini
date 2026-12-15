@@ -14,7 +14,7 @@ const rep=[];
 for(const [nome,start] of starts){
   const R={nome,start,pages:[]}; const reqs=new Set(); const seen=new Set(); const queue=[start];
   const page=await ctx.newPage();
-  page.on('request',q=>{const u=q.url(); if(/\.pdf(\?|$)/i.test(u)||VIEW.test(u)||(/json|api|graphql/i.test(u)&&!/analytics|google|facebook|cookie|onetrust|iubenda|hotjar|clarity|tiktok/i.test(u)))reqs.add(u.slice(0,300))});
+  page.on('request',q=>{const u=q.url(); if(/\.pdf(\?|$)/i.test(u)||VIEW.test(u)||(/json|api|graphql/i.test(u)&&!/analytics|google|facebook|cookie|onetrust|iubenda|hotjar|clarity|tiktok/i.test(u)))reqs.add(u.split('?')[0].slice(0,250))});
   const start_host=new URL(start).hostname.replace(/^www\./,'');
   while(queue.length&&R.pages.length<6){
     const u=queue.shift(); if(seen.has(u))continue; seen.add(u);
@@ -23,7 +23,7 @@ for(const [nome,start] of starts){
       const links=await page.$$eval('a[href],iframe[src],embed[src],object[data]',as=>as.map(a=>({h:a.href||a.src||a.data,t:(a.textContent||a.title||'').trim().slice(0,60)})));
       const text=(await page.evaluate(()=>document.body?.innerText||'')).replace(/\s+/g,' ');
       const P={url:u,final:page.url(),status:resp?.status(),title:await page.title(),dates:[...new Set(text.match(/\b(?:dal|fino al|al|valid[oa] dal)\s+\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?/gi)||[])].slice(0,8),
-        links:links.filter(l=>good.test(l.h)||VIEW.test(l.h)||/\.pdf/i.test(l.h)).slice(0,60)};
+        links:links.map(l=>({h:l.h.split('?')[0],t:l.t})).filter(l=>good.test(l.h)||VIEW.test(l.h)||/\.pdf/i.test(l.h)).slice(0,60)};
       R.pages.push(P);
       for(const l of links){ try{const h=new URL(l.h); if(/#|login|account|area-riservata|privacy|cookie/i.test(l.h))continue;
         if((h.hostname.replace(/^www\./,'').endsWith(start_host)||/volantin|flyer/.test(h.hostname))&&/volantin|flyer|leaflet|sfoglia|viewer/i.test(l.h+l.t)&&!/\.pdf/i.test(l.h)&&!seen.has(l.h))queue.push(l.h);}catch{} }
@@ -40,3 +40,4 @@ for(const [nome,start] of starts){
 }
 await browser.close();
 fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/report2.json',JSON.stringify(rep,null,1));
+console.log('===REPORT===');console.log(JSON.stringify(rep));console.log('===FINE===');

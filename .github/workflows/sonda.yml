@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sonda:
@@ -27,15 +27,6 @@ jobs:
         run: |
           npm init -y >/dev/null && npm i playwright@1 --no-audit --no-fund >/dev/null && npx playwright install --with-deps chromium >/dev/null
           node rendi2.mjs
-      - name: Salva il rapporto (solo testo, i PDF restano nell'artifact)
-        if: always()
-        run: |
-          mkdir -p risultati && cp sonda/out/report2.json risultati/report2.json
-          ls -la sonda/out/pdf > risultati/pdf-scaricati.txt 2>/dev/null || true
-          git add risultati
-          git config user.name "volantini-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sonda: rapporto ${{ github.run_id }}" && git push || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
