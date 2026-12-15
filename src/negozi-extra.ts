@@ -124,7 +124,7 @@ export async function aldiFlyer(): Promise<PdfFlyerInfo | null> {
  */
 export async function eurospinStore(n: NegozioSeguito): Promise<VolantinoRow | null> {
   const today = todayRome();
-  const sitemap = await getText('https://flyer.eurospin.com/it-it/sitemap.xml');
+  const sitemap = await getText('https://flyer.eurospin.com/it-it/sitemap.xml', 'application/xml,text/xml,*/*');
   const slug = n.chain_store_id; // es. "roma-2"
   const promos = [...new Set([...sitemap.matchAll(new RegExp(`https://flyer\\.eurospin\\.com/it-it/punti-vendita/${slug}/promozioni/[^<\\s]+`, 'g'))].map((m) => m[0]))]
     .filter((u) => !/apertura/.test(u));

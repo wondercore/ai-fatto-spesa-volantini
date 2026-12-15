@@ -50,8 +50,8 @@ export const USER_AGENT = 'AIFattoSpesa/1.0 (app personale per la lista della sp
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function getText(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { 'user-agent': USER_AGENT, accept: 'text/html,application/json' } });
+export async function getText(url: string, accept = 'text/html,application/json'): Promise<string> {
+  const res = await fetch(url, { headers: { 'user-agent': USER_AGENT, accept } });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return await res.text();
 }
