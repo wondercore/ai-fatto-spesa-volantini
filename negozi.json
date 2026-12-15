@@ -4,5 +4,23 @@
     "chain_store_id": "003890",
     "nome": "Conad Via Poppea Sabina 19, Roma",
     "url": "https://www.conad.it/ricerca-negozi/conad-via-poppea-sabina-19-00131-roma--003890"
+  },
+  {
+    "chain": "eurospin",
+    "chain_store_id": "roma-2",
+    "nome": "Eurospin Roma, Via Tiburtina 655",
+    "url": "https://flyer.eurospin.com/it-it/punti-vendita/roma-2/promozioni/"
+  },
+  {
+    "chain": "carrefour",
+    "chain_store_id": "5140",
+    "nome": "Carrefour Market Roma, Via Ugo Ojetti 225",
+    "url": "https://www.carrefour.it/volantino/supermercato-carrefour-market-roma-via-ugo-ojetti-225/5140"
+  },
+  {
+    "chain": "coop",
+    "chain_store_id": "lazio",
+    "nome": "Coop Lazio (Unicoop Etruria, volantino regionale)",
+    "url": "https://coopetruria.coop.it/negozi/viterbodelellis-viterbo/volantino-viterbodelellis-311"
   }
 ]

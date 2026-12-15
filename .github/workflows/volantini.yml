@@ -30,6 +30,7 @@ jobs:
           node-version: 24
       - run: sudo apt-get install -y -qq poppler-utils >/dev/null
       - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium >/dev/null
       - name: Leggi i volantini
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
