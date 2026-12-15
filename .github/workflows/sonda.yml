@@ -20,17 +20,17 @@ jobs:
           node-version: 24
       - name: Sonda
         working-directory: sonda
-        run: node sonda.mjs
+        run: echo 'primo giro gia fatto'
       - name: Seconda passata con browser
         working-directory: sonda
         continue-on-error: true
         run: |
           npm init -y >/dev/null && npm i playwright@1 --no-audit --no-fund >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          node rendi.mjs
+          node rendi2.mjs
       - name: Salva il rapporto (solo testo, i PDF restano nell'artifact)
         if: always()
         run: |
-          mkdir -p risultati && cp sonda/out/report.json risultati/report.json
+          mkdir -p risultati && cp sonda/out/report2.json risultati/report2.json
           ls -la sonda/out/pdf > risultati/pdf-scaricati.txt 2>/dev/null || true
           git add risultati
           git config user.name "volantini-bot"
