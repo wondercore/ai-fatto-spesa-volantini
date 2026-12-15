@@ -1,0 +1,29 @@
+name: Sonda catene (ricerca)
+
+on:
+  push:
+    branches: [claude/project-thread-lmb96c]
+    paths: ['sonda/**', '.github/workflows/sonda.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Sonda
+        working-directory: sonda
+        run: node sonda.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonda
+          path: sonda/out
+          retention-days: 7
